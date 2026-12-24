@@ -35,3 +35,20 @@ test("uses strict structured output, discards extra provider data and rejects mi
   rows.length = 0;
   assert.equal((await call()).status, 502);
 });
+
+test("the hosted mode only accepts the matching private import code", async t => {
+  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+  const code = Buffer.from(await crypto.subtle.exportKey("raw", key)).toString("base64url");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode("example-token"));
+  const sealed = Buffer.concat([iv, Buffer.from(ciphertext)]).toString("base64");
+  const request = value => worker.fetch(new Request("https://example.org/parse", {
+    method: "POST", headers: { Origin: "https://onchetrit.github.io", Authorization: "Bearer " + value },
+    body: JSON.stringify(body)
+  }), { SEALED_OPENAI_KEY: sealed });
+  const mock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
+  assert.equal((await request("a".repeat(43))).status, 401);
+  assert.equal(mock.mock.callCount(), 0);
+  assert.equal((await request(code)).status, 429);
+  assert.equal(mock.mock.calls[0].arguments[1].headers.Authorization, "Bearer example-token");
+});

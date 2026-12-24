@@ -1,11 +1,13 @@
 (() => {
   // Public Worker URL only. Never put a key or access code in client files.
-  const aiEndpoint = "";
+  const aiEndpoint = "https://tavoris-notes.on-chetrit.chatgpt.site/parse";
   const cloud = byId("notes-gpt");
   const code = byId("notes-code");
   byId("notes-cloud").hidden = !aiEndpoint;
   cloud.addEventListener("change", () => {
     byId("notes-auth").hidden = !cloud.checked;
+    if (cloud.checked) byId("notes-auth").scrollIntoView({ block: "nearest" });
+    else code.value = "";
     parse.textContent = cloud.checked ? "פענוח באמצעות GPT" : "פענוח במכשיר";
     error.textContent = "";
   });
@@ -127,9 +129,14 @@
       error.textContent = "לפענוח עם GPT יש לחלק את הפתק לקטעים קצרים יותר, עד 90 שורות בכל פעם.";
       return;
     }
-    if (!code.value.trim()) {
-      error.textContent = "הזינו קוד גישה או בחרו בפענוח במכשיר.";
+    if (!/^[A-Za-z0-9_-]{43}$/.test(code.value.trim())) {
+      error.textContent = "הדביקו את קוד הייבוא הפרטי בן 43 התווים, או עברו לפענוח במכשיר.";
       code.focus();
+      return;
+    }
+    if (input.value.includes(code.value.trim()) || /sk-[A-Za-z0-9_-]{30,}/.test(input.value)) {
+      error.textContent = "נראה שיש קוד גישה בפתק. הסירו אותו מהטקסט לפני הפענוח.";
+      input.focus();
       return;
     }
     pending = new AbortController();
@@ -144,13 +151,17 @@
       });
       if (response.status === 401) {
         error.textContent = "קוד הגישה אינו תקין.";
+        error.scrollIntoView({ block: "nearest" });
         return;
       }
       if (!response.ok) throw new Error();
       const { rows } = await response.json();
       preview(WorkNotes.fromAI(lines, rows), today);
     } catch {
-      if (dialog.open) error.textContent = "פענוח GPT נכשל. נסו שוב או בטלו את הסימון לפענוח במכשיר.";
+      if (dialog.open) {
+        error.textContent = "פענוח GPT נכשל. נסו שוב או בטלו את הסימון לפענוח במכשיר.";
+        error.scrollIntoView({ block: "nearest" });
+      }
     } finally {
       clearTimeout(timeout);
       pending = null;

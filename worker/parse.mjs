@@ -24,8 +24,31 @@ const format = {
   }
 };
 
+// An access code is random 256-bit material, never a user-chosen password.
+// Keep only the sealed API credential in the hosting secret store.
+async function credential(env, auth) {
+  if (!env.SEALED_OPENAI_KEY) {
+    return env.IMPORT_CODE?.length >= 24 && auth === `Bearer ${env.IMPORT_CODE}` ? env.OPENAI_API_KEY : null;
+  }
+  const code = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(auth)?.[1];
+  if (!code) return null;
+  try {
+    const decode = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+    const bytes = decode(code.replaceAll("-", "+").replaceAll("_", "/") + "=");
+    const key = await crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["decrypt"]);
+    const sealed = decode(env.SEALED_OPENAI_KEY);
+    const token = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.slice(0, 12) }, key, sealed.slice(12));
+    return new TextDecoder().decode(token);
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env) {
+    if (request.method === "GET" && new URL(request.url).pathname === "/") {
+      return Response.redirect("https://onchetrit.github.io/tavoris/", 302);
+    }
     const origin = env.SITE_ORIGIN || "https://onchetrit.github.io";
     if (request.headers.get("Origin") !== origin) return new Response(null, { status: 403 });
     const headers = {
@@ -37,8 +60,9 @@ export default {
     const fail = status => new Response(null, { status, headers });
     if (request.method === "OPTIONS") return fail(204);
     if (request.method !== "POST") return fail(405);
-    if (!env.OPENAI_API_KEY || !env.IMPORT_CODE || env.IMPORT_CODE.length < 24) return fail(503);
-    if (request.headers.get("Authorization") !== `Bearer ${env.IMPORT_CODE}`) return fail(401);
+    if (!env.SEALED_OPENAI_KEY && !env.OPENAI_API_KEY) return fail(503);
+    const token = await credential(env, request.headers.get("Authorization"));
+    if (!token) return fail(401);
     if (Number(request.headers.get("Content-Length")) > 64000) return fail(413);
     const body = await request.json().catch(() => null);
     if (!body || typeof body.today !== "string" || !/^\d{4}-\d\d-\d\d$/.test(body.today) ||
@@ -57,8 +81,8 @@ Mark needsReview true for ambiguous times/dates, incomplete ranges, breaks, cont
 non-work lines, multiple shifts, or headings. Keep those rows in the output.`;
     try {
       const response = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+        method: "POST", redirect: "error",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model: env.OPENAI_MODEL || "gpt-5.4-mini", store: false,
           instructions, input: JSON.stringify(body.lines), text: { format },

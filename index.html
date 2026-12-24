@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>תבורי'ס — מעקב שעות</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
     <header class="app-header">
@@ -240,7 +240,7 @@
               <label><input id="notes-gpt" type="checkbox" /> פענוח באמצעות GPT</label>
               <div id="notes-auth" hidden>
                 <p>הטקסט יישלח ל־OpenAI לפענוח. הדיווחים ששמרתם במכשיר לא יישלחו.</p>
-                <label>קוד גישה לייבוא<input id="notes-code" type="password" dir="ltr" autocomplete="off" /></label>
+                <label>קוד גישה לייבוא<input id="notes-code" type="password" dir="ltr" autocomplete="off" placeholder="הדביקו את הקוד הפרטי" /></label>
               </div>
             </div>
           </section>
@@ -286,6 +286,6 @@
 
     <script src="scripts.js"></script>
     <script src="notes.js"></script>
-    <script src="notes-ui.js"></script>
+    <script src="notes-ui.js?v=2"></script>
   </body>
 </html>
