@@ -163,7 +163,7 @@ const renderRecentEntries = (entries) => {
       item.dataset.entryId = entry.id;
       item.innerHTML = `
         <strong class="entry-date">${escapeHtml(formatDisplayDate(entry.date))}</strong>
-        <span class="entry-time">${escapeHtml(entry.start)} → ${escapeHtml(entry.end)}</span>
+        <span class="entry-time">${entry.start ? escapeHtml(entry.start + " → " + entry.end) : "סך שעות בלבד"}</span>
         <span class="entry-location">${escapeHtml(entry.location || "ללא מיקום")}</span>
         <span class="entry-hours">${formatHours(entry.hours)}</span>
       `;
@@ -266,9 +266,13 @@ const initTodayPage = () => {
     const entryId = target.dataset.entryId;
     if (!entryId) return;
 
-    const entry = entries.find((item) => item.id === entryId);
+    const entry = loadEntries().find((item) => item.id === entryId);
     if (!entry) return;
 
+    if (!entry.start) {
+      document.dispatchEvent(new CustomEvent("edit-duration", { detail: entry }));
+      return;
+    }
     dateInput.value = entry.date;
     startInput.value = entry.start;
     endInput.value = entry.end;
@@ -487,11 +491,9 @@ const initTodayPage = () => {
       hours,
     };
 
-    const updated = entries.filter((existing) => existing.date !== date);
-    updated.push(entry);
-    entries.length = 0;
-    entries.push(...updated);
-
+    // Include imports and timer entries saved since this page loaded.
+    const entries = loadEntries().filter((existing) => existing.date !== date);
+    entries.push(entry);
     saveEntries(entries);
     updateTodaySummary(entry);
     renderRecentEntries(entries);
@@ -555,7 +557,7 @@ const renderMonthPage = () => {
           const row = document.createElement("tr");
           row.innerHTML = `
             <td data-label="תאריך">${escapeHtml(formatDisplayDate(entry.date))}</td>
-            <td data-label="שעות">${escapeHtml(entry.start)} - ${escapeHtml(entry.end)}</td>
+            <td data-label="שעות">${entry.start ? escapeHtml(entry.start + " - " + entry.end) : "סך שעות בלבד"}</td>
             <td data-label="סה״כ">${formatHours(entry.hours)}</td>
             <td data-label="מיקום">${escapeHtml(entry.location || "ללא מיקום")}</td>
           `;
@@ -596,7 +598,7 @@ const renderMonthPage = () => {
       entry.start,
       entry.end,
       entry.hours.toFixed(2),
-      entry.location,
+      /^[\s]*[=+@-]/.test(entry.location) ? "'" + entry.location : entry.location,
     ]);
 
     const csv = [headers, ...rows]
@@ -643,7 +645,7 @@ const renderMonthPage = () => {
 
   confirmAccept?.addEventListener("click", () => {
     const selected = monthPicker.value;
-    const remaining = entries.filter(
+    const remaining = loadEntries().filter(
       (entry) => !entry.date.startsWith(selected)
     );
     saveEntries(remaining);

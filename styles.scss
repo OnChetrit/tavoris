@@ -508,3 +508,129 @@ label, .quick-times-label {
   .monthly-progress { display: none; }
   .summary-table { border-spacing: 0; thead { display: table-header-group; } tr { display: table-row; } td, th { display: table-cell !important; padding: 0.45rem !important; border: 1px solid #ddd !important; border-radius: 0 !important; color: #000 !important; background: #fff !important; } }
 }
+
+#open-notes {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-bottom: 1.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  border-radius: 0.85rem;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 800;
+  span { margin-inline-start: auto; }
+  &:hover { border-color: var(--primary); }
+}
+
+#notes-result:not(:empty) { color: var(--primary-dark); font-weight: 700; }
+body:has(#notes-dialog[open]) { overflow: hidden; }
+
+#notes-dialog {
+  width: min(42rem, 96vw);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 1.3rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-hover);
+  &::backdrop { background: rgba(9, 24, 20, 0.56); backdrop-filter: blur(4px); }
+  [hidden], p:empty { display: none; }
+  h2, p { margin: 0; }
+  h2 { font-size: 1.32rem; }
+  p, small { font-size: 0.92rem; color: var(--muted-strong); }
+  .primary-btn { flex: 1; }
+  #notes-parse { width: 100%; }
+  #notes-close {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.6rem;
+    line-height: 1;
+    border: none;
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--surface-muted);
+  }
+  .notes-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    max-height: 92dvh;
+    > header { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); }
+  }
+  .notes-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .notes-body { overflow: auto; padding: 1rem; overscroll-behavior: contain; }
+  .notes-footer { padding: 0.85rem 1rem; border-top: 1px solid var(--border); }
+  #notes-total { margin-bottom: 0.6rem; font-weight: 700; color: var(--primary-dark); }
+  input:not([type="checkbox"]), select, textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.8rem;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    color: var(--text);
+    background: var(--surface);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    &:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+  }
+  textarea {
+    line-height: 1.7;
+    resize: vertical;
+    margin: 0.6rem 0;
+    padding: 0.8rem;
+    unicode-bidi: plaintext;
+    background: var(--surface-muted);
+  }
+  .note-row {
+    margin-top: 0.8rem;
+    padding: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.95rem;
+    background: var(--surface-muted);
+    small { display: block; margin-top: 0.35rem; color: var(--primary-dark); font-weight: 700; }
+    &.note-warning { border-color: var(--accent); }
+    &.note-warning small { color: var(--muted-strong); }
+  }
+  .note-source {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--primary); }
+  }
+  .note-fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    label { min-width: 0; font-size: 0.82rem; }
+    input, select { margin-top: 0.16rem; }
+    label:nth-child(1), label:nth-child(3) { grid-column: span 2; }
+    label:nth-child(1), label:nth-child(2) { grid-row: 1; }
+    label:nth-child(2) { grid-column: span 2; }
+    label:last-child { grid-column: span 2; }
+    @media (max-width: 640px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      label:nth-child(1), label:nth-child(2) { grid-row: auto; grid-column: span 1; }
+      label:nth-child(3) { grid-row: 3; }
+      select, input[type="date"] { padding-inline: 0.15rem; font-size: 0.94rem; }
+    }
+  }
+  #notes-error:not(:empty) { color: var(--danger); margin-top: 0.8rem; font-weight: 700; }
+  @media (max-width: 380px) {
+    .notes-footer button { padding-inline: 0.5rem; font-size: 0.92rem; }
+  }
+}
+
+:root[data-theme="dark"] #notes-dialog .primary-btn { color: var(--bg); }

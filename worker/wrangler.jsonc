@@ -1,0 +1,6 @@
+{
+  "name": "tavoris-notes",
+  "main": "parse.mjs",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true
+}

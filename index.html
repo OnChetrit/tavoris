@@ -50,6 +50,16 @@
           </div>
           <span id="duration-preview" class="duration-preview" hidden></span>
         </div>
+        <button id="open-notes" type="button" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="4" width="14" height="18" rx="3" />
+            <rect x="9" y="2" width="6" height="4" rx="1" fill="var(--primary-soft)" />
+            <path d="M9 11h6m-6 5h4" />
+          </svg>
+          ייבוא שעות מפתקים
+          <span aria-hidden="true">←</span>
+        </button>
+        <p id="notes-result" role="status"></p>
         <form id="today-form" class="form">
           <div class="field">
             <label for="work-date">תאריך</label>
@@ -214,6 +224,68 @@
       </section>
     </div>
 
+    <dialog id="notes-dialog" aria-labelledby="notes-title">
+      <div class="notes-panel">
+        <header class="notes-bar">
+          <h2 id="notes-title">ייבוא שעות מפתקים</h2>
+          <button id="notes-close" type="button" aria-label="סגירה">×</button>
+        </header>
+        <div class="notes-body">
+          <section id="notes-input">
+            <label for="work-notes">הדביקו את הפתק כאן, יום בכל שורה</label>
+            <textarea id="work-notes" rows="8" autofocus dir="auto"
+              placeholder="12/3 08:00–17:00 משרד&#10;13.3 עבדתי 8 וחצי שעות בבית&#10;אתמול התחלתי בשמונה וסיימתי בחמש בערב"></textarea>
+            <p>תאריך בלי שנה ישויך לשנה הנוכחית. מספר בודד אחרי תאריך נחשב לסך שעות.</p>
+            <div id="notes-cloud" hidden>
+              <label><input id="notes-gpt" type="checkbox" /> פענוח באמצעות GPT</label>
+              <div id="notes-auth" hidden>
+                <p>הטקסט יישלח ל־OpenAI לפענוח. הדיווחים ששמרתם במכשיר לא יישלחו.</p>
+                <label>קוד גישה לייבוא<input id="notes-code" type="password" dir="ltr" autocomplete="off" /></label>
+              </div>
+            </div>
+          </section>
+          <section id="notes-review" hidden>
+            <p>בדקו את התאריכים והשעות מול הפתק. אפשר לתקן כל שורה או לבטל את הסימון שלה.</p>
+            <div id="notes-rows"></div>
+          </section>
+          <p id="notes-error" role="alert"></p>
+        </div>
+        <footer class="notes-footer">
+          <button type="button" id="notes-parse" class="primary-btn" disabled>פענוח במכשיר</button>
+          <div id="notes-actions" hidden>
+            <div id="notes-total" role="status"></div>
+            <div class="notes-bar">
+              <button type="button" id="notes-back" class="ghost-btn">חזרה לפתק</button>
+              <button type="button" id="notes-save" class="primary-btn">שמירת הדיווחים</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <template id="notes-row">
+      <article class="note-row">
+        <label class="note-source">
+          <input type="checkbox" />
+          <bdi></bdi>
+        </label>
+        <div class="note-fields">
+          <label>תאריך<input type="date" name="date" /></label>
+          <label>סוג דיווח<select name="mode">
+            <option value="range">התחלה וסיום</option>
+            <option value="duration">סך שעות</option>
+          </select></label>
+          <label>מיקום<input type="text" name="location" list="location-options" /></label>
+          <label>התחלה<input type="time" name="start" /></label>
+          <label>סיום<input type="time" name="end" /></label>
+          <label>סך שעות<input type="text" name="total" dir="ltr" inputmode="decimal" placeholder="8.5" /></label>
+        </div>
+        <small></small>
+      </article>
+    </template>
+
     <script src="scripts.js"></script>
+    <script src="notes.js"></script>
+    <script src="notes-ui.js"></script>
   </body>
 </html>
